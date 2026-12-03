@@ -89,6 +89,135 @@
       color:rgba(22,32,46,1);
     }
 
+    .anniv {
+      position:fixed;
+      z-index:12;
+      top:22px;
+      right:22px;
+      width:240px;
+      max-height:calc(100vh - 44px);
+      overflow:auto;
+      font-family:'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif;
+      font-size:14px;
+      line-height:1.65;
+      letter-spacing:0.04em;
+      color:rgba(22,32,46,0.8);
+      pointer-events:auto;
+      visibility:hidden;
+    }
+
+    .anniv-kicker {
+      margin:0 0 14px 34px;
+      font-size:11px;
+      letter-spacing:0.34em;
+      opacity:0.45;
+    }
+
+    .anniv-mark {
+      position:relative;
+      display:block;
+      margin:0;
+      padding:0 0 18px 34px;
+      color:inherit;
+      text-decoration:none;
+      font-size:14px;
+      line-height:1.65;
+    }
+
+    .anniv-mark::before {
+      content:'';
+      position:absolute;
+      left:6px;
+      top:10px;
+      bottom:-6px;
+      width:1px;
+      background:rgba(22,32,46,0.22);
+    }
+
+    .anniv-mark:last-child::before { display:none; }
+
+    .anniv-moon {
+      position:absolute;
+      left:0;
+      top:6px;
+      width:13px;
+      height:13px;
+      border-radius:50%;
+      border:1px solid rgba(22,32,46,0.45);
+      background:rgba(22,32,46,0.16);
+    }
+
+    .anniv-mark.is-open .anniv-moon {
+      background:#16202e;
+      border-color:#16202e;
+    }
+
+    .anniv-mark.is-now .anniv-moon {
+      width:9px;
+      height:9px;
+      left:2px;
+      top:8px;
+      border:0;
+      background:#16202e;
+    }
+
+    .anniv-mark.is-ahead { opacity:0.5; }
+
+    .anniv-when {
+      display:block;
+      font-size:13px;
+      line-height:1.4;
+      opacity:0.72;
+    }
+
+    .anniv-label {
+      display:block;
+      margin-top:1px;
+      font-size:22px;
+      letter-spacing:0.08em;
+      line-height:1.35;
+    }
+
+    .anniv-sub {
+      display:block;
+      margin-top:1px;
+      font-size:13px;
+      line-height:1.4;
+      opacity:0.72;
+    }
+
+    body:not(.miku) .anniv { color:rgba(255,255,255,0.9); }
+    body:not(.miku) .anniv-mark::before { background:rgba(255,255,255,0.35); }
+    body:not(.miku) .anniv-moon { border-color:rgba(255,255,255,0.8); background:rgba(255,255,255,0.2); }
+    body:not(.miku) .anniv-mark.is-open .anniv-moon,
+    body:not(.miku) .anniv-mark.is-now .anniv-moon { background:#fff; border-color:#fff; }
+
+    @media (max-width:760px) {
+      .anniv {
+        top:auto;
+        right:0;
+        left:0;
+        bottom:0;
+        width:auto;
+        max-height:none;
+        padding:8px 0 10px;
+        background:rgba(255,255,255,0.28);
+      }
+      body:not(.miku) .anniv { background:rgba(0,0,0,0.28); }
+      .anniv-kicker { margin:0 0 8px 16px; }
+      .anniv-thread {
+        display:flex;
+        gap:8px;
+        overflow-x:auto;
+        padding:0 12px;
+      }
+      .anniv-mark {
+        flex:0 0 168px;
+        padding:0 8px 0 24px;
+      }
+      .corner { bottom:142px; }
+    }
+
     .today {
       position:fixed;
       left:0;
@@ -392,6 +521,10 @@
   <p class="stat" id="birthdayLeft"></p>
 
 </aside>
+<nav class="anniv" id="anniv" aria-label="纪念">
+  <p class="anniv-kicker">纪念</p>
+  <div class="anniv-thread" id="annivThread"></div>
+</nav>
 <span id="fps" hidden></span>
 <script>
 
@@ -953,6 +1086,7 @@
 
       var banner = document.getElementById('ManyDay');
       var todayLine = document.getElementById('today');
+      var anniv = document.getElementById('anniv');
       var showChrome = (introPhase === 'done') ? 'visible' : 'hidden';
 
       if(banner) {
@@ -964,6 +1098,12 @@
       if(todayLine) {
 
         todayLine.style.visibility = showChrome;
+
+      }
+
+      if(anniv) {
+
+        anniv.style.visibility = showChrome;
 
       }
 
@@ -2166,6 +2306,57 @@
 
 
 
+</script>
+<script>
+  (function () {
+    var start = new Date(2026, 9, 2);
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    function addDays(date, days) {
+      var next = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      next.setDate(next.getDate() + days);
+      return next;
+    }
+    function dayDiff(from, to) {
+      var a = Date.UTC(from.getFullYear(), from.getMonth(), from.getDate());
+      var b = Date.UTC(to.getFullYear(), to.getMonth(), to.getDate());
+      return Math.round((b - a) / 86400000);
+    }
+    function fmt(date) {
+      return (date.getMonth() + 1) + ' 月 ' + date.getDate() + ' 日';
+    }
+    var together = dayDiff(start, today) + 1;
+    var marks = [
+      { label: '开始', date: new Date(2026, 9, 2) },
+      { label: '两个月', date: new Date(2026, 11, 2), href: 'two-month-anniversary.html', note: '两轮月亮' },
+      { label: '一百天', date: addDays(start, 99) },
+      { label: '半年', date: new Date(2027, 3, 2) },
+      { label: '一年', date: new Date(2027, 9, 2) },
+      { label: '夏夏的生日', date: addDays(today, daysUntilLunarBirthday(8, 23)) }
+    ];
+    var landed = false;
+    var i;
+    for (i = 0; i < marks.length; i++) {
+      if (dayDiff(today, marks[i].date) === 0) landed = true;
+    }
+    if (!landed) marks.push({ label: '今天', date: today, now: true });
+    marks.sort(function (a, b) { return a.date - b.date; });
+    var thread = document.getElementById('annivThread');
+    for (i = 0; i < marks.length; i++) {
+      var mark = marks[i];
+      var ahead = dayDiff(today, mark.date);
+      var open = !!(mark.href && ahead <= 0);
+      var el = document.createElement(open ? 'a' : 'div');
+      if (open) el.href = mark.href;
+      el.className = 'anniv-mark' + (open ? ' is-open' : '') + (mark.now ? ' is-now' : '') + (!open && !mark.now && ahead > 0 ? ' is-ahead' : '');
+      var sub = '';
+      if (!mark.now && ahead > 0) sub = '还有 ' + ahead + ' 天';
+      else if (ahead === 0 && open) sub = '就是今天 · 进去';
+      else if (open) sub = (mark.note ? mark.note + ' · ' : '') + '进去';
+      el.innerHTML = '<span class="anniv-moon"></span><span class="anniv-when">' + (mark.now ? '今天' : fmt(mark.date)) + '</span><span class="anniv-label">' + (mark.now ? ('第 ' + together + ' 天') : mark.label) + '</span>' + (sub ? '<span class="anniv-sub">' + sub + '</span>' : '');
+      thread.appendChild(el);
+    }
+  })();
 </script>
 
 
