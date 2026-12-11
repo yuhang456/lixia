@@ -218,6 +218,328 @@
       .corner { bottom:142px; }
     }
 
+    .gifts {
+      position:fixed;
+      z-index:12;
+      top:22px;
+      left:36px;
+      width:228px;
+      font-family:'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif;
+      font-size:14px;
+      line-height:1.65;
+      letter-spacing:0.04em;
+      color:rgba(22,32,46,0.8);
+      pointer-events:auto;
+      visibility:hidden;
+    }
+
+    .gifts-kicker {
+      margin:0 0 10px 46px;
+      font-size:11px;
+      letter-spacing:0.34em;
+      opacity:0.45;
+    }
+
+    .gift-entry {
+      display:grid;
+      grid-template-columns:36px 1fr;
+      column-gap:10px;
+      align-items:start;
+      width:100%;
+      margin:0 0 14px;
+      padding:0;
+      border:0;
+      background:transparent;
+      color:inherit;
+      font:inherit;
+      text-align:left;
+      cursor:pointer;
+    }
+
+    .gift-mark {
+      width:36px;
+      height:36px;
+      margin-top:6px;
+      animation:gift-float 3.8s ease-in-out infinite;
+    }
+
+    .gift-entry:nth-of-type(2) .gift-mark { animation-delay:-1.6s; }
+    .gift-entry:last-child { margin-bottom:0; }
+
+    .gift-mark svg { width:36px; height:36px; display:block; overflow:visible; }
+
+    .gift-mark path,
+    .gift-mark circle,
+    .gift-mark line {
+      fill:none;
+      stroke:currentColor;
+      stroke-width:1.6;
+      stroke-linecap:round;
+      stroke-linejoin:round;
+    }
+
+    .gift-when,
+    .gift-go {
+      display:block;
+      font-size:13px;
+      line-height:1.4;
+      opacity:0.72;
+    }
+
+    .gift-name {
+      display:block;
+      font-size:22px;
+      letter-spacing:0.08em;
+      line-height:1.35;
+    }
+
+    .gift-go {
+      width:fit-content;
+      margin-top:2px;
+      padding-bottom:1px;
+      border-bottom:1px solid rgba(22,32,46,0.3);
+    }
+
+    .gift-entry:hover .gift-name { color:rgba(22,32,46,1); }
+
+    body:not(.miku) .gifts { color:rgba(255,255,255,0.9); }
+    body:not(.miku) .gift-go { border-bottom-color:rgba(255,255,255,0.35); }
+    body:not(.miku) .gift-entry:hover .gift-name { color:#fff; }
+
+    @keyframes gift-float {
+      0%, 100% { transform:translateY(0); }
+      50% { transform:translateY(-4px); }
+    }
+
+    .draw {
+      position:fixed;
+      inset:0;
+      z-index:40;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:rgba(255,255,255,0.22);
+      backdrop-filter:blur(7px);
+      -webkit-backdrop-filter:blur(7px);
+      color:rgba(22,32,46,0.88);
+      font-family:'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif;
+    }
+
+    .draw[hidden],
+    .draw [hidden] { display:none !important; }
+
+    body:not(.miku) .draw {
+      background:rgba(0,0,0,0.46);
+      color:rgba(255,255,255,0.92);
+    }
+
+    .draw-close {
+      position:absolute;
+      top:26px;
+      right:32px;
+      border:0;
+      background:transparent;
+      color:inherit;
+      font:inherit;
+      font-size:13px;
+      letter-spacing:0.18em;
+      opacity:0.62;
+      cursor:pointer;
+    }
+
+    .draw-close:hover { opacity:1; }
+
+    .draw-panel {
+      width:min(460px, calc(100% - 48px));
+      text-align:center;
+    }
+
+    .draw-kicker {
+      font-size:11px;
+      letter-spacing:0.34em;
+      opacity:0.45;
+    }
+
+    .draw-title {
+      margin-top:8px;
+      font-size:32px;
+      font-weight:normal;
+      letter-spacing:0.16em;
+      line-height:1.3;
+    }
+
+    .draw-stage {
+      position:relative;
+      height:208px;
+      margin-top:8px;
+    }
+
+    .draw-stage.is-landed::before {
+      content:'';
+      position:absolute;
+      left:50%;
+      top:46%;
+      width:7px;
+      height:7px;
+      margin:-3px 0 0 -3px;
+      border-radius:50%;
+      background:currentColor;
+      opacity:0.28;
+      box-shadow:-96px -28px 0 -1px, 102px 8px 0 -2px, -48px 72px 0 -1px, 78px -64px 0 0, -118px 36px 0 -2px, 40px 78px 0 -2px;
+    }
+
+    .orbit {
+      position:absolute;
+      left:50%;
+      top:50%;
+      width:210px;
+      height:210px;
+      margin:-105px 0 0 -105px;
+      animation:orbit-spin 0.9s linear infinite;
+    }
+
+    .orbit span {
+      position:absolute;
+      left:50%;
+      top:50%;
+      width:15px;
+      height:15px;
+      margin:-8px 0 0 -8px;
+      border:1.5px solid currentColor;
+    }
+
+    .orbit span:nth-child(1) { transform:rotate(0deg) translateX(78px); border-radius:50%; }
+    .orbit span:nth-child(2) { transform:rotate(60deg) translateX(78px); }
+    .orbit span:nth-child(3) { transform:rotate(120deg) translateX(78px) rotate(45deg); }
+    .orbit span:nth-child(4) { transform:rotate(180deg) translateX(78px); border-radius:50%; background:currentColor; }
+    .orbit span:nth-child(5) { transform:rotate(240deg) translateX(78px); }
+    .orbit span:nth-child(6) { transform:rotate(300deg) translateX(78px) rotate(20deg); border-radius:50% 50% 50% 0; }
+
+    @keyframes orbit-spin { to { transform:rotate(360deg); } }
+
+    .chest {
+      position:absolute;
+      left:50%;
+      top:50%;
+      margin:0;
+      padding:0;
+      border:0;
+      background:transparent;
+      color:inherit;
+      cursor:pointer;
+      transform:translate(-50%, -54%);
+      animation:chest-drop 0.72s cubic-bezier(.18,.8,.22,1);
+    }
+
+    .chest-svg {
+      width:214px;
+      height:180px;
+      display:block;
+      overflow:visible;
+    }
+
+    .chest-svg path {
+      fill:none;
+      stroke:currentColor;
+      stroke-width:2.6;
+      stroke-linecap:round;
+      stroke-linejoin:round;
+    }
+
+    .chest-box { fill:rgba(22,32,46,0.06); }
+    body:not(.miku) .chest-box { fill:rgba(255,255,255,0.08); }
+
+    .chest-clasp { fill:currentColor; stroke:none; }
+
+    .chest-lid {
+      transform-box:fill-box;
+      transform-origin:center bottom;
+    }
+
+    .chest:hover .chest-svg { transform:translateY(-3px); }
+
+    .chest.is-trying { animation:chest-shake 0.55s ease; }
+    .chest.is-trying .chest-lid { animation:lid-try 0.7s ease; }
+    .chest.is-open .chest-lid { animation:lid-open 0.55s ease forwards; }
+
+    @keyframes chest-drop {
+      0% { opacity:0; transform:translate(-50%, -92%); }
+      68% { opacity:1; transform:translate(-50%, -50%); }
+      100% { opacity:1; transform:translate(-50%, -54%); }
+    }
+
+    @keyframes chest-shake {
+      0%, 100% { transform:translate(-50%, -54%); }
+      20% { transform:translate(calc(-50% - 8px), -54%) rotate(-2deg); }
+      40% { transform:translate(calc(-50% + 7px), -54%) rotate(2deg); }
+      60% { transform:translate(calc(-50% - 4px), -54%); }
+      80% { transform:translate(calc(-50% + 3px), -54%); }
+    }
+
+    @keyframes lid-try {
+      0%, 100% { transform:rotate(0); }
+      42% { transform:rotate(-16deg); }
+    }
+
+    @keyframes lid-open {
+      from { transform:rotate(0); }
+      to { transform:rotate(-58deg); }
+    }
+
+    .draw-note,
+    .draw-act,
+    .draw-wait {
+      font-size:13px;
+      letter-spacing:0.08em;
+      line-height:1.5;
+      opacity:0.68;
+    }
+
+    .draw-note { margin-top:4px; }
+    .draw-note.is-found {
+      font-size:18px;
+      letter-spacing:0.12em;
+      line-height:1.5;
+      opacity:1;
+    }
+
+    .draw-act {
+      display:inline-block;
+      margin-top:10px;
+      padding:0 0 2px;
+      border:0;
+      border-bottom:1px solid currentColor;
+      background:transparent;
+      color:inherit;
+      font:inherit;
+      font-size:15px;
+      letter-spacing:0.2em;
+      line-height:1.5;
+      opacity:0.9;
+      cursor:pointer;
+    }
+
+    .draw-act:hover { opacity:1; }
+
+    .draw-lock { margin-top:12px; }
+
+    .draw-lock-main {
+      display:block;
+      font-size:18px;
+      letter-spacing:0.14em;
+      line-height:1.4;
+    }
+
+    .draw-wait { display:block; margin-top:4px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .gift-mark,
+      .orbit,
+      .chest,
+      .chest.is-open .chest-lid { animation:none; }
+      .chest.is-open .chest-lid { transform:rotate(-58deg); }
+    }
+
     .today {
       position:fixed;
       left:0;
@@ -521,6 +843,42 @@
   <p class="stat" id="birthdayLeft"></p>
 
 </aside>
+<nav class="gifts" id="gifts" aria-label="礼物">
+  <p class="gifts-kicker">礼物</p>
+  <button type="button" class="gift-entry" data-gift="christmas">
+    <span class="gift-mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48">
+        <path d="M15 22 H33 V36 H15 Z"/>
+        <path d="M13 22 H35 V26 H13 Z"/>
+        <path d="M24 22 V36"/>
+        <path d="M24 22 C24 15 15 13 16 18 C17 22 24 22 24 22"/>
+        <path d="M24 22 C24 15 33 13 32 18 C31 22 24 22 24 22"/>
+      </svg>
+    </span>
+    <span class="gift-copy">
+      <span class="gift-when">12 月 25 日</span>
+      <span class="gift-name">圣诞礼物</span>
+      <span class="gift-go">开始抽奖</span>
+    </span>
+  </button>
+  <button type="button" class="gift-entry" data-gift="newyear">
+    <span class="gift-mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48">
+        <circle cx="24" cy="26" r="10"/>
+        <path d="M24 8 V14"/>
+        <path d="M18 12 L22 17"/>
+        <path d="M30 12 L26 17"/>
+        <path d="M24 22 V30"/>
+        <path d="M20 26 H28"/>
+      </svg>
+    </span>
+    <span class="gift-copy">
+      <span class="gift-when">1 月 1 日</span>
+      <span class="gift-name">新年礼物</span>
+      <span class="gift-go">开始抽奖</span>
+    </span>
+  </button>
+</nav>
 <nav class="anniv" id="anniv" aria-label="纪念">
   <p class="anniv-kicker">纪念</p>
   <div class="anniv-thread" id="annivThread"></div>
@@ -618,7 +976,7 @@
 
             introStamp = 0,
 
-            INTRO_LINES = ['我们在一起的第' + togetherDay + '天', '日子还在往前走'],
+            INTRO_LINES = ['我们在一起的第' + togetherDay + '天', '我会永远爱你'],
 
             INTRO_FORM_MS = 3400,
 
@@ -1087,6 +1445,7 @@
       var banner = document.getElementById('ManyDay');
       var todayLine = document.getElementById('today');
       var anniv = document.getElementById('anniv');
+      var gifts = document.getElementById('gifts');
       var showChrome = (introPhase === 'done') ? 'visible' : 'hidden';
 
       if(banner) {
@@ -1104,6 +1463,12 @@
       if(anniv) {
 
         anniv.style.visibility = showChrome;
+
+      }
+
+      if(gifts) {
+
+        gifts.style.visibility = showChrome;
 
       }
 
@@ -2360,6 +2725,152 @@
 </script>
 
 
+
+<div class="draw" id="draw" hidden>
+  <button type="button" class="draw-close" id="drawClose">收起</button>
+  <div class="draw-panel" role="dialog" aria-modal="true" aria-labelledby="drawTitle">
+    <p class="draw-kicker" id="drawKicker">抽奖</p>
+    <h2 class="draw-title" id="drawTitle">礼物</h2>
+    <div class="draw-stage" id="drawStage">
+      <div class="orbit" id="drawOrbit" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <button type="button" class="chest" id="chestBtn" hidden aria-label="开启宝箱">
+        <svg class="chest-svg" viewBox="0 0 200 170" aria-hidden="true">
+          <g class="chest-lid">
+            <path d="M100 36 C84 16 58 24 74 42"/>
+            <path d="M100 36 C116 16 142 24 126 42"/>
+            <path d="M48 80 V62 Q48 34 76 34 H124 Q152 34 152 62 V80"/>
+            <path d="M48 80 H152"/>
+            <path d="M100 34 V80"/>
+          </g>
+          <g class="chest-body">
+            <path class="chest-box" d="M40 80 H160 V128 Q160 146 142 146 H58 Q40 146 40 128 Z"/>
+            <path d="M40 106 H160"/>
+            <path d="M100 80 V146"/>
+            <circle class="chest-clasp" cx="100" cy="106" r="5"/>
+          </g>
+        </svg>
+      </button>
+    </div>
+    <p class="draw-note" id="drawNote">正在抽奖</p>
+    <button type="button" class="draw-act" id="drawAct" hidden>开启宝箱</button>
+    <p class="draw-lock" id="drawLock" hidden aria-live="polite">
+      <span class="draw-lock-main" id="drawLockMain">时间未到，暂无法开启</span>
+      <span class="draw-wait" id="drawWait"></span>
+    </p>
+  </div>
+</div>
+<script>
+  (function () {
+    function dayDiff(from, to) {
+      var a = Date.UTC(from.getFullYear(), from.getMonth(), from.getDate());
+      var b = Date.UTC(to.getFullYear(), to.getMonth(), to.getDate());
+      return Math.round((b - a) / 86400000);
+    }
+    function fmt(date) {
+      return (date.getMonth() + 1) + ' 月 ' + date.getDate() + ' 日';
+    }
+    var gifts = {
+      christmas: { title: '圣诞礼物', date: new Date(2026, 11, 25) },
+      newyear: { title: '新年礼物', date: new Date(2027, 0, 1) }
+    };
+    Object.keys(gifts).forEach(function (key) {
+      var node = document.querySelector('.gift-entry[data-gift="' + key + '"] .gift-when');
+      if (node) node.textContent = fmt(gifts[key].date);
+    });
+    var layer = document.getElementById('draw');
+    var kicker = document.getElementById('drawKicker');
+    var title = document.getElementById('drawTitle');
+    var stage = document.getElementById('drawStage');
+    var orbit = document.getElementById('drawOrbit');
+    var chest = document.getElementById('chestBtn');
+    var note = document.getElementById('drawNote');
+    var act = document.getElementById('drawAct');
+    var lock = document.getElementById('drawLock');
+    var lockMain = document.getElementById('drawLockMain');
+    var wait = document.getElementById('drawWait');
+    var current = null;
+    var timers = [];
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function later(fn, ms) {
+      var id = setTimeout(fn, ms);
+      timers.push(id);
+    }
+    function clearTimers() {
+      timers.forEach(clearTimeout);
+      timers = [];
+    }
+    function closeDraw() {
+      clearTimers();
+      layer.hidden = true;
+    }
+    function openDraw(key) {
+      current = gifts[key];
+      if (!current) return;
+      clearTimers();
+      var now = new Date();
+      var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      var left = dayDiff(today, current.date);
+      kicker.textContent = fmt(current.date);
+      title.textContent = current.title;
+      note.textContent = '正在抽奖';
+      note.classList.remove('is-found');
+      act.hidden = true;
+      lock.hidden = true;
+      lockMain.textContent = '时间未到，暂无法开启';
+      wait.textContent = left > 0 ? ('还有 ' + left + ' 天') : '';
+      chest.hidden = true;
+      chest.classList.remove('is-trying', 'is-open');
+      stage.classList.remove('is-landed');
+      orbit.hidden = false;
+      layer.hidden = false;
+      later(function () {
+        orbit.hidden = true;
+        chest.hidden = false;
+        stage.classList.add('is-landed');
+        note.textContent = '礼物已随机掉落到房子的某个角落';
+        act.hidden = false;
+      }, reduce ? 180 : 1200);
+    }
+    document.getElementById('gifts').addEventListener('click', function (event) {
+      var entry = event.target.closest('.gift-entry');
+      if (!entry) return;
+      openDraw(entry.getAttribute('data-gift'));
+    });
+    function tryOpen() {
+      if (chest.hidden || !current || chest.classList.contains('is-open')) return;
+      var now = new Date();
+      var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      var left = dayDiff(today, current.date);
+      if (left <= 0) {
+        chest.classList.remove('is-trying');
+        chest.classList.add('is-open');
+        act.hidden = true;
+        lock.hidden = true;
+        note.textContent = '礼物已掉落到衣柜最下面的抽屉里';
+        note.classList.add('is-found');
+        return;
+      }
+      chest.classList.remove('is-trying');
+      void chest.offsetWidth;
+      chest.classList.add('is-trying');
+      act.hidden = true;
+      lockMain.textContent = '时间未到，暂无法开启';
+      wait.textContent = '还有 ' + left + ' 天';
+      lock.hidden = false;
+    }
+    chest.addEventListener('click', tryOpen);
+    act.addEventListener('click', tryOpen);
+    document.getElementById('drawClose').addEventListener('click', closeDraw);
+    layer.addEventListener('click', function (event) {
+      if (event.target === layer) closeDraw();
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !layer.hidden) closeDraw();
+    });
+  })();
+</script>
 
 </body>
 
