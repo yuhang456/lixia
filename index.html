@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 
-<html>
+<html lang="zh-CN">
 
 <head>
 
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>我与我家夏夏</title>
   <style>
 
@@ -21,6 +22,8 @@
     body {
 
       background:#000;
+      --clock-y:50%;
+      --clock-fit:0.92;
 
       font-family:'Lucida Grande','Helvetica','Arial';
 
@@ -64,7 +67,7 @@
       opacity:0.45;
     }
 
-    .corner .kicker:first-child {
+    .corner-item:first-child .kicker {
       margin-top:0;
     }
 
@@ -192,32 +195,6 @@
     body:not(.miku) .anniv-mark.is-open .anniv-moon,
     body:not(.miku) .anniv-mark.is-now .anniv-moon { background:#fff; border-color:#fff; }
 
-    @media (max-width:760px) {
-      .anniv {
-        top:auto;
-        right:0;
-        left:0;
-        bottom:0;
-        width:auto;
-        max-height:none;
-        padding:8px 0 10px;
-        background:rgba(255,255,255,0.28);
-      }
-      body:not(.miku) .anniv { background:rgba(0,0,0,0.28); }
-      .anniv-kicker { margin:0 0 8px 16px; }
-      .anniv-thread {
-        display:flex;
-        gap:8px;
-        overflow-x:auto;
-        padding:0 12px;
-      }
-      .anniv-mark {
-        flex:0 0 168px;
-        padding:0 8px 0 24px;
-      }
-      .corner { bottom:142px; }
-    }
-
     .gifts {
       position:fixed;
       z-index:12;
@@ -316,8 +293,10 @@
       inset:0;
       z-index:40;
       display:flex;
+      flex-direction:column;
       align-items:center;
-      justify-content:center;
+      overflow-y:auto;
+      padding:calc(52px + env(safe-area-inset-top)) 0 calc(16px + env(safe-area-inset-bottom));
       background:rgba(255,255,255,0.22);
       backdrop-filter:blur(7px);
       -webkit-backdrop-filter:blur(7px);
@@ -335,8 +314,10 @@
 
     .draw-close {
       position:absolute;
-      top:26px;
-      right:32px;
+      top:calc(4px + env(safe-area-inset-top));
+      right:max(14px, env(safe-area-inset-right));
+      min-width:44px;
+      min-height:44px;
       border:0;
       background:transparent;
       color:inherit;
@@ -351,6 +332,7 @@
 
     .draw-panel {
       width:min(460px, calc(100% - 48px));
+      margin:auto 0;
       text-align:center;
     }
 
@@ -371,6 +353,7 @@
     .draw-stage {
       position:relative;
       height:208px;
+      height:clamp(112px, 34dvh, 208px);
       margin-top:8px;
     }
 
@@ -389,6 +372,7 @@
     }
 
     .orbit {
+      --orbit-radius:clamp(38px, 13dvh, 78px);
       position:absolute;
       left:50%;
       top:50%;
@@ -408,12 +392,12 @@
       border:1.5px solid currentColor;
     }
 
-    .orbit span:nth-child(1) { transform:rotate(0deg) translateX(78px); border-radius:50%; }
-    .orbit span:nth-child(2) { transform:rotate(60deg) translateX(78px); }
-    .orbit span:nth-child(3) { transform:rotate(120deg) translateX(78px) rotate(45deg); }
-    .orbit span:nth-child(4) { transform:rotate(180deg) translateX(78px); border-radius:50%; background:currentColor; }
-    .orbit span:nth-child(5) { transform:rotate(240deg) translateX(78px); }
-    .orbit span:nth-child(6) { transform:rotate(300deg) translateX(78px) rotate(20deg); border-radius:50% 50% 50% 0; }
+    .orbit span:nth-child(1) { transform:rotate(0deg) translateX(var(--orbit-radius)); border-radius:50%; }
+    .orbit span:nth-child(2) { transform:rotate(60deg) translateX(var(--orbit-radius)); }
+    .orbit span:nth-child(3) { transform:rotate(120deg) translateX(var(--orbit-radius)) rotate(45deg); }
+    .orbit span:nth-child(4) { transform:rotate(180deg) translateX(var(--orbit-radius)); border-radius:50%; background:currentColor; }
+    .orbit span:nth-child(5) { transform:rotate(240deg) translateX(var(--orbit-radius)); }
+    .orbit span:nth-child(6) { transform:rotate(300deg) translateX(var(--orbit-radius)) rotate(20deg); border-radius:50% 50% 50% 0; }
 
     @keyframes orbit-spin { to { transform:rotate(360deg); } }
 
@@ -506,7 +490,8 @@
     .draw-act {
       display:inline-block;
       margin-top:10px;
-      padding:0 0 2px;
+      min-height:44px;
+      padding:0 8px 2px;
       border:0;
       border-bottom:1px solid currentColor;
       background:transparent;
@@ -542,26 +527,170 @@
 
     .today {
       position:fixed;
-      left:0;
-      right:0;
-      top:calc(50% - 118px);
+      left:max(12px, env(safe-area-inset-left));
+      right:max(12px, env(safe-area-inset-right));
+      top:calc(var(--clock-y) - 118px);
       z-index:10;
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:center;
+      gap:3px 10px;
       text-align:center;
       pointer-events:none;
+      visibility:hidden;
       font-family:'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif;
       font-size:13px;
       letter-spacing:0.22em;
       color:rgba(22,32,46,0.55);
     }
 
-    canvas {
+    .today-date { white-space:nowrap; }
 
+    .today-festival {
+      padding:2px 8px;
+      border-radius:999px;
+      background:rgba(255,255,255,0.3);
+      color:rgba(22,32,46,0.9);
+      font-size:0.92em;
+      letter-spacing:0.08em;
+      line-height:1.35;
+    }
+
+    body:not(.miku) .today-festival {
+      background:rgba(255,255,255,0.14);
+      color:inherit;
+    }
+
+    canvas {
+      position:fixed;
+      inset:0;
+      width:100%;
+      height:100%;
+      height:100dvh;
+      display:block;
+      touch-action:none;
       background:#222;
 
       cursor:default;
 
       z-index:1;
 
+    }
+
+    .gift-entry:focus-visible,
+    .draw button:focus-visible,
+    .anniv a:focus-visible,
+    .corner a:focus-visible {
+      outline:1px solid currentColor;
+      outline-offset:2px;
+    }
+
+    body:not(.miku) .corner,
+    body:not(.miku) .today,
+    body:not(.miku) .corner a:hover { color:rgba(255,255,255,0.9); }
+
+    @media (min-width:901px) and (max-width:1180px) {
+      body { --clock-fit:0.59; }
+      .anniv { width:172px; }
+      .gifts { width:188px; }
+      .today { top:calc(var(--clock-y) - 94px); }
+    }
+
+    @media (max-width:900px), (max-width:1180px) and (max-height:540px) {
+      body {
+        --clock-y:46%;
+        --edge-left:max(16px, env(safe-area-inset-left));
+        --edge-right:max(16px, env(safe-area-inset-right));
+        --dock-height:76px;
+      }
+
+      .gifts {
+        top:calc(14px + env(safe-area-inset-top));
+        left:var(--edge-left);
+        right:var(--edge-right);
+        width:auto;
+        display:grid;
+        grid-template-columns:repeat(2, minmax(0, 1fr));
+        gap:4px 10px;
+        max-width:440px;
+      }
+
+      .gifts-kicker { grid-column:1 / -1; margin:0 0 0 2px; }
+      .gift-entry, .gift-entry:last-child {
+        grid-template-columns:22px minmax(0, 1fr);
+        gap:5px;
+        align-items:center;
+        min-height:56px;
+        margin:0;
+        padding:4px;
+        border-radius:10px;
+        background:rgba(255,255,255,0.2);
+      }
+      .gift-entry:active { background:rgba(255,255,255,0.36); }
+      .gift-mark, .gift-mark svg { width:22px; height:22px; margin:0; }
+      .gift-name { font-size:clamp(15px, 4vw, 19px); letter-spacing:0.035em; }
+      .gift-when, .gift-go { font-size:11px; }
+      .gift-go { margin:0; padding:0; border:0; }
+
+      .today { top:calc(var(--clock-y) - clamp(49px, 12vw, 90px)); }
+
+      .corner {
+        left:var(--edge-left);
+        right:var(--edge-right);
+        bottom:calc(var(--dock-height) + env(safe-area-inset-bottom) + 10px);
+        max-width:none;
+        display:grid;
+        grid-template-columns:minmax(0, 0.8fr) minmax(0, 1.15fr) minmax(0, 1fr);
+        gap:8px;
+        font-size:13px;
+        line-height:1.35;
+      }
+      .corner .kicker { margin:0 0 3px; font-size:10px; letter-spacing:0.08em; }
+      .corner .stat { font-size:clamp(14px, 4.2vw, 20px); letter-spacing:0.02em; }
+      .corner .hint { margin-top:2px; font-size:11px; }
+
+      .anniv {
+        inset:auto 0 0;
+        width:auto;
+        max-height:none;
+        height:var(--dock-height);
+        padding-bottom:env(safe-area-inset-bottom);
+        overflow:hidden;
+        background:rgba(255,255,255,0.28);
+      }
+      body:not(.miku) .anniv { background:rgba(0,0,0,0.28); }
+      .anniv-kicker { margin:4px 0 3px var(--edge-left); line-height:1; }
+      .anniv-kicker::after {
+        content:'左右滑动';
+        margin-left:12px;
+        letter-spacing:0.08em;
+      }
+      .anniv-thread {
+        display:flex;
+        gap:6px;
+        overflow-x:auto;
+        overflow-y:hidden;
+        overscroll-behavior-x:contain;
+        padding:0 var(--edge-right) 2px var(--edge-left);
+        scrollbar-width:none;
+      }
+      .anniv-thread::-webkit-scrollbar { display:none; }
+      .anniv-mark { flex:0 0 118px; min-height:44px; padding:0 4px 0 18px; }
+      .anniv-mark::before { display:none; }
+      .anniv-moon { width:9px; height:9px; top:4px; }
+      .anniv-mark.is-now .anniv-moon { width:6px; height:6px; top:6px; }
+      .anniv-when, .anniv-sub { font-size:11px; line-height:1.25; }
+      .anniv-label { font-size:16px; letter-spacing:0.04em; line-height:1.25; }
+    }
+
+    @media (max-height:440px) and (max-width:1180px) {
+      body { --clock-y:44%; --dock-height:70px; }
+      .today { top:calc(var(--clock-y) - 43px); font-size:11px; }
+      .gifts { top:calc(5px + env(safe-area-inset-top)); }
+      .gifts-kicker { display:none; }
+      .draw-title { font-size:24px; }
+      .chest-svg { width:154px; height:130px; }
     }
 
     .nope {
@@ -828,20 +957,25 @@
 
 <canvas width="800" height="400" id="canvas"><p class="nope">No canvas, no particles</p></canvas>
 
-<p id="today" class="today"></p>
+<p id="today" class="today">
+  <time id="todayDate" class="today-date"></time>
+  <span id="todayFestival" class="today-festival" hidden></span>
+</p>
 
 <aside id="ManyDay" class="corner">
-
-  <p class="kicker">记忆</p>
-  <p><a href="http://p.timepill.net/" target="_blank" rel="noopener">时间胶囊</a></p>
-
-  <p class="kicker">在一起</p>
-  <p class="stat" id="togetherCount"></p>
-  <p class="hint" id="nextMark"></p>
-
-  <p class="kicker">夏夏下一次生日</p>
-  <p class="stat" id="birthdayLeft"></p>
-
+  <div class="corner-item">
+    <p class="kicker">记忆</p>
+    <p><a href="http://p.timepill.net/" target="_blank" rel="noopener">时间胶囊</a></p>
+  </div>
+  <div class="corner-item">
+    <p class="kicker">在一起</p>
+    <p class="stat" id="togetherCount"></p>
+    <p class="hint" id="nextMark"></p>
+  </div>
+  <div class="corner-item">
+    <p class="kicker">夏夏下一次生日</p>
+    <p class="stat" id="birthdayLeft"></p>
+  </div>
 </aside>
 <nav class="gifts" id="gifts" aria-label="礼物">
   <p class="gifts-kicker">礼物</p>
@@ -917,11 +1051,149 @@
     return soonest === null ? 0 : soonest;
   }
 
+  var updateCalendarLabel = (function () {
+    var dateLabel = document.getElementById('todayDate');
+    var festivalLabel = document.getElementById('todayFestival');
+    var weekNames = '日一二三四五六';
+    var isoDay;
+    var fixed = {
+      '1-1': '元旦', '2-14': '情人节', '5-1': '劳动节', '10-1': '国庆节',
+      '12-24': '平安夜', '12-25': '圣诞节'
+    };
+    // 香港天文台公历与农历对照表（UTC+8），每列为对应节日的公历月日（MMDD）。
+    // https://www.hko.gov.hk/en/gts/time/conversion.htm
+    var variableNames = ['冬至', '清明', '春节', '元宵节', '端午节', '七夕', '中秋节', '重阳节'];
+    var variableDates = {};
+    `
+      2025 1221 0404 0129 0212 0531 0829 1006 1029
+      2026 1222 0405 0217 0303 0619 0819 0925 1018
+      2027 1222 0405 0206 0220 0609 0808 0915 1008
+      2028 1221 0404 0126 0209 0528 0826 1003 1026
+      2029 1221 0404 0213 0227 0616 0816 0922 1016
+      2030 1222 0405 0203 0217 0605 0805 0912 1005
+      2031 1222 0405 0123 0206 0624 0824 1001 1024
+      2032 1221 0404 0211 0225 0612 0812 0919 1012
+      2033 1221 0404 0131 0214 0601 0801 0908 1001
+      2034 1222 0405 0219 0305 0620 0820 0927 1020
+      2035 1222 0405 0208 0222 0610 0810 0916 1009
+      2036 1221 0404 0128 0211 0530 0828 1004 1027
+      2037 1221 0404 0215 0301 0618 0817 0924 1017
+      2038 1222 0405 0204 0218 0607 0807 0913 1007
+      2039 1222 0405 0124 0207 0527 0826 1002 1026
+      2040 1221 0404 0212 0226 0614 0814 0920 1014
+      2041 1221 0404 0201 0215 0603 0803 0910 1003
+      2042 1222 0404 0122 0205 0622 0822 0928 1022
+      2043 1222 0405 0210 0224 0611 0811 0917 1011
+      2044 1221 0404 0130 0213 0531 0731 1005 1029
+      2045 1221 0404 0217 0303 0619 0819 0925 1018
+      2046 1222 0404 0206 0220 0608 0808 0915 1008
+      2047 1222 0405 0126 0209 0529 0827 1004 1027
+      2048 1221 0404 0214 0228 0615 0816 0922 1016
+      2049 1221 0404 0202 0216 0604 0805 0911 1005
+      2050 1222 0404 0123 0206 0623 0823 0930 1024
+      2051 1222 0405 0211 0225 0613 0812 0919 1013
+      2052 1221 0404 0201 0215 0601 0801 0907 1030
+      2053 1221 0404 0219 0305 0620 0820 0926 1020
+      2054 1222 0404 0208 0222 0610 0810 0916 1009
+      2055 1222 0405 0128 0211 0530 0829 1005 1028
+      2056 1221 0404 0215 0229 0617 0817 0924 1017
+      2057 1221 0404 0204 0218 0606 0806 0913 1006
+      2058 1221 0404 0124 0207 0625 0825 1002 1025
+      2059 1222 0405 0212 0226 0614 0814 0921 1014
+      2060 1221 0404 0202 0216 0603 0802 0909 1002
+      2061 1221 0404 0121 0204 0622 0821 0928 1021
+      2062 1221 0404 0209 0223 0611 0811 0917 1011
+      2063 1222 0405 0129 0212 0601 0801 1006 1030
+      2064 1221 0404 0217 0302 0619 0819 0925 1018
+      2065 1221 0404 0205 0219 0608 0808 0915 1008
+      2066 1221 0404 0126 0209 0528 0827 1003 1027
+      2067 1222 0405 0214 0228 0616 0816 0923 1016
+      2068 1221 0404 0203 0217 0604 0804 0911 1004
+      2069 1221 0404 0123 0206 0623 0823 0929 1023
+      2070 1221 0404 0211 0225 0613 0812 0919 1012
+      2071 1222 0405 0131 0214 0602 0802 0908 1031
+      2072 1221 0404 0219 0304 0620 0820 0926 1020
+      2073 1221 0404 0207 0221 0610 0810 0916 1009
+      2074 1221 0404 0127 0210 0530 0828 1005 1028
+      2075 1222 0404 0215 0301 0617 0818 0924 1018
+      2076 1221 0404 0205 0219 0606 0806 0912 1006
+      2077 1221 0404 0124 0207 0624 0824 1001 1025
+      2078 1221 0404 0212 0226 0614 0814 0920 1014
+      2079 1222 0404 0202 0216 0604 0803 0910 1003
+      2080 1221 0404 0122 0205 0622 0821 0928 1021
+      2081 1221 0404 0209 0223 0611 0811 0917 1011
+      2082 1221 0404 0129 0212 0601 0731 1006 1030
+      2083 1222 0404 0217 0303 0619 0819 0926 1019
+      2084 1221 0404 0206 0220 0607 0808 0914 1008
+      2085 1221 0404 0126 0209 0527 0826 1003 1027
+      2086 1221 0404 0214 0228 0615 0815 0922 1016
+      2087 1222 0404 0203 0217 0605 0805 0911 1005
+      2088 1221 0404 0124 0207 0623 0823 0929 1022
+      2089 1221 0404 0210 0224 0613 0812 0918 1012
+      2090 1221 0404 0130 0213 0602 0802 0908 1031
+      2091 1221 0404 0218 0304 0621 0821 0927 1021
+      2092 1221 0404 0207 0221 0609 0809 0916 1009
+      2093 1221 0404 0127 0210 0529 0828 1005 1028
+      2094 1221 0404 0215 0301 0617 0817 0924 1017
+      2095 1221 0404 0205 0219 0606 0806 0913 1006
+      2096 1221 0404 0125 0208 0624 0824 0930 1024
+      2097 1221 0404 0212 0226 0614 0813 0920 1013
+      2098 1221 0404 0201 0215 0604 0803 0909 1003
+      2099 1221 0404 0121 0204 0623 0822 0929 1022
+      2100 1222 0405 0209 0223 0612 0812 0918 1012
+    `.trim().split('\n').forEach(function (line) {
+      var row = line.trim().split(/\s+/).map(Number);
+      var year = row.shift();
+      var dates = variableDates[year] = {};
+      row.forEach(function (code, i) {
+        if (!dates[code]) dates[code] = [];
+        dates[code].push(variableNames[i]);
+      });
+      var spring = row[2];
+      var eve = new Date(Date.UTC(year, Math.floor(spring / 100) - 1, spring % 100 - 1));
+      var eveCode = (eve.getUTCMonth() + 1) * 100 + eve.getUTCDate();
+      if (!dates[eveCode]) dates[eveCode] = [];
+      dates[eveCode].push('除夕');
+    });
+
+    function festivalsOn(date) {
+      var month = date.getUTCMonth() + 1;
+      var day = date.getUTCDate();
+      var dates = variableDates[date.getUTCFullYear()];
+      var names = (dates && dates[month * 100 + day]) || [];
+      var name = fixed[month + '-' + day];
+      if (name) names = [name].concat(names);
+      return names.join(' · ');
+    }
+
+    return function (now) {
+      var month = now.getMonth() + 1;
+      var day = now.getDate();
+      var key = now.getFullYear() + '-' + ('0' + month).slice(-2) + '-' + ('0' + day).slice(-2);
+      if (key === isoDay) return;
+      isoDay = key;
+      dateLabel.dateTime = key;
+      dateLabel.textContent = month + ' 月 ' + day + ' 日 · 星期' + weekNames[now.getDay()];
+
+      // 用 UTC 游标枚举本地日历的日期，避免跨夏令时少加或多加一天。
+      var date = new Date(Date.UTC(now.getFullYear(), month - 1, day));
+      var label = '';
+      for (var ahead = 0; ahead <= 7; ahead++) {
+        var names = festivalsOn(date);
+        if (names) {
+          label = ahead ? '距' + names + '还有 ' + ahead + ' 天' : names;
+          break;
+        }
+        date.setUTCDate(date.getUTCDate() + 1);
+      }
+      festivalLabel.textContent = label;
+      festivalLabel.hidden = !label;
+    };
+  })();
+
   var Clock = (function() {
     var birthdayLeft=daysUntilLunarBirthday(8, 23);
-    var todayDate=new Date();
-    var weekNames=['日','一','二','三','四','五','六'];
-    document.getElementById('today').textContent=(todayDate.getMonth()+1)+' 月 '+todayDate.getDate()+' 日 · 星期'+weekNames[todayDate.getDay()];
+    updateCalendarLabel(new Date());
     document.getElementById('birthdayLeft').textContent=birthdayLeft===0 ? '就是今天' : '还有 '+birthdayLeft+' 天';
     var togetherDay=(function(){
       var start=new Date(2026,9,2);
@@ -976,7 +1248,9 @@
 
             introStamp = 0,
 
-            INTRO_LINES = ['我们在一起的第' + togetherDay + '天', '我会永远爱你'],
+            INTRO_DAY_LINES = ['我们在一起的', '第' + togetherDay + '天'],
+
+            INTRO_LINES = [INTRO_DAY_LINES.join(''), '我会永远爱你'],
 
             INTRO_FORM_MS = 3400,
 
@@ -989,10 +1263,6 @@
     // Constants
 
     var FRAME_RATE = 20, // frames per second target
-
-            MIN_WIDTH = 800, // minimum width of canvas
-
-            MIN_HEIGHT = 400, // minimum height of canvas
 
             PARTICLE_NUM = 1400, // (max) number of particles to generate
 
@@ -1112,6 +1382,7 @@
 
               timeOfDay = '';
 
+      updateCalendarLabel(date);
 
 
       if(amPM) {
@@ -1196,25 +1467,31 @@
 
 
 
-    var fitIntroSize = function(str) {
+    var introPages, introSize;
+    var layoutIntro = function() {
 
-      var size = 132;
+      var splitDay = width <= 580 && width < height;
+      introPages = [splitDay ? INTRO_DAY_LINES : [INTRO_LINES[0]], [INTRO_LINES[1]]];
 
+      // 两幕共用字号，以最宽的一行和仍需容纳的行数为准。
+      var size = Math.min(132, Math.floor(height * (splitDay ? 0.14 : 0.32)));
       var maxW = width * 0.92;
+      var lines = introPages[0].concat(introPages[1]);
 
-      while(size > 56 && measureIntro(str, size) > maxW) {
-
-        size -= 2;
+      for(var i = 0; i < lines.length; i++) {
+        while(size > 8 && measureIntro(lines[i], size) > maxW) {
+          size -= 2;
+        }
 
       }
 
-      return size;
+      introSize = size;
 
     };
 
 
 
-    var drawIntroLine = function(str) {
+    var drawIntroLine = function(str, y) {
 
       ctx.save();
 
@@ -1232,7 +1509,7 @@
 
         var ch = str.charAt(i);
 
-        ctx.fillText(ch, x, height * 0.5);
+        ctx.fillText(ch, x, y);
 
         x += ctx.measureText(ch).width + introCharGap(str, i, textSize);
 
@@ -1430,11 +1707,11 @@
 
 
 
+      var introLines;
       if(introPhase === 'form') {
 
-        text = INTRO_LINES[introIndex];
-
-        textSize = fitIntroSize(text);
+        introLines = introPages[introIndex];
+        textSize = introSize;
 
       } else if(introPhase === 'scatter') {
 
@@ -1480,13 +1757,23 @@
 
       if(introPhase === 'form') {
 
-        drawIntroLine(text);
+        var lineHeight = textSize * 1.28;
+        for(var line = 0; line < introLines.length; line++) {
+          drawIntroLine(introLines[line], height / 2 + (line - (introLines.length - 1) / 2) * lineHeight);
+        }
 
       } else {
 
-        ctx.font = textSize + "px 'Avenir', 'Helvetica Neue', 'Arial', 'sans-serif'";
+        textSize = Math.min(textSize, Math.floor(height * 0.18));
+        var clockFont = "px 'Avenir', 'Helvetica Neue', 'Arial', sans-serif";
+        ctx.font = textSize + clockFont;
+        var measured = ctx.measureText(text).width;
+        if(measured > width * clockFit) {
+          textSize = Math.floor(textSize * width * clockFit / measured);
+          ctx.font = textSize + clockFont;
+        }
 
-        ctx.fillText(text, (width - ctx.measureText(text).width) * 0.5, height * 0.5);
+        ctx.fillText(text, (width - ctx.measureText(text).width) * 0.5, height * clockY);
 
       }
 
@@ -1566,9 +1853,9 @@
 
 
 
-      var step = (introPhase === 'form') ? 4 : 6;
-
-      var yMax = (introPhase === 'form') ? height : width;
+      var step = (introPhase === 'form')
+        ? (textSize < 48 ? 3 : 4)
+        : Math.max(3, Math.min(6, Math.floor(textSize / 17)));
 
       var collectPixels = function(grid) {
 
@@ -1576,7 +1863,7 @@
 
         for(var x = 0; x < width; x += grid) {
 
-          for(var y = 0; y < yMax; y += grid) {
+          for(var y = 0; y < height; y += grid) {
 
             var index = (x + y * width) * 4;
 
@@ -1606,7 +1893,7 @@
 
         }
 
-        introDot = Math.max(2, step * 0.48);
+        introDot = Math.max(1.4, step * 0.48);
 
       }
 
@@ -1746,21 +2033,8 @@
 
     var setCoordinates = function(e) {
 
-      if(e.offsetX) {
-
-        return { x: e.offsetX, y: e.offsetY }; // use offset if available
-
-      } else if (e.layerX) {
-
-        return { x: e.layerX, y: e.layerY }; // firefox... make sure to position the canvas
-
-      } else {
-
-        // iOS. Maybe others too?
-
-        return { x: e.pageX - canvas.offsetLeft, y: e.pageY - canvas.offsetTop };
-
-      }
+      var bounds = canvas.getBoundingClientRect();
+      return { x: e.clientX - bounds.left, y: e.clientY - bounds.top };
 
     };
 
@@ -1768,28 +2042,19 @@
 
     // set dimensions of canvas
 
+    var clockY = 0.5, clockFit = 0.92;
     var setDimensions = function () {
+      width = Math.max(1, canvas.clientWidth);
+      height = Math.max(1, canvas.clientHeight);
 
-      width = Math.max(window.innerWidth, MIN_WIDTH);
+      if(canvas.width !== width) canvas.width = width;
+      if(canvas.height !== height) canvas.height = height;
 
-      height = Math.max(window.innerHeight, MIN_HEIGHT);
+      if(introPhase !== 'done') layoutIntro();
 
-
-
-      // Resize the canvas
-
-      canvas.width = width;
-
-      canvas.height = height;
-
-
-
-      canvas.style.position = 'absolute';
-
-      canvas.style.left = '0px';
-
-      canvas.style.top = '0px';
-
+      var layout = getComputedStyle(document.body);
+      clockY = parseFloat(layout.getPropertyValue('--clock-y')) / 100 || 0.5;
+      clockFit = parseFloat(layout.getPropertyValue('--clock-fit')) || 0.92;
     };
 
 
@@ -2346,8 +2611,12 @@
 
 
 
-        canvas.addEventListener('mousedown', function(e){
+        var activePointer = null;
+        canvas.addEventListener('pointerdown', function(e){
 
+          if(e.button !== 0 || activePointer !== null) return;
+          activePointer = e.pointerId;
+          canvas.setPointerCapture(e.pointerId);
           press = true;
 
           mouse = setCoordinates(e);
@@ -2362,17 +2631,20 @@
 
 
 
-        document.addEventListener('mouseup', function(e){
-
+        function releasePointer(e) {
+          if(e.pointerId !== activePointer) return;
           press = false;
+          activePointer = null;
+        }
+        canvas.addEventListener('pointerup', releasePointer);
+        canvas.addEventListener('pointercancel', releasePointer);
+        canvas.addEventListener('lostpointercapture', releasePointer);
 
-        }, false);
 
 
+        canvas.addEventListener('pointermove', function(e) {
 
-        canvas.addEventListener('mousemove', function(e) {
-
-          if(press) {
+          if(e.pointerId === activePointer) {
 
             mouse = setCoordinates(e);
 
@@ -2387,10 +2659,6 @@
           }
 
         }, false);
-
-
-
-        // @TODO: add touch events
 
 
 
