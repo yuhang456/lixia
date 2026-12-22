@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>我们在一起的两个月纪念日</title>
   <meta name="description" content="2026 年 10 月 2 日到 12 月 2 日，两个月，第 62 天。">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='%23d7efef'/%3E%3C/svg%3E">
@@ -46,6 +46,7 @@
       inset: 0;
       width: 100%;
       height: 100%;
+      height: 100dvh;
       z-index: 0;
       pointer-events: none;
       transition: opacity 1.6s ease;
@@ -56,7 +57,7 @@
     header {
       position: relative;
       z-index: 5;
-      padding: 32px 20px 0;
+      padding: calc(32px + env(safe-area-inset-top)) 20px 0;
       text-align: center;
       pointer-events: none;
     }
@@ -86,12 +87,9 @@
     }
 
     .guide {
-      position: fixed;
+      position: relative;
       z-index: 5;
-      top: 122px;
-      left: 24px;
-      right: 24px;
-      margin: 0;
+      margin: 18px 24px 0;
       text-align: center;
       font-size: 13px;
       letter-spacing: 0.18em;
@@ -204,8 +202,8 @@
       position: absolute;
       left: 50%;
       top: 100%;
-      width: 180px;
-      margin: 16px 0 0;
+      width: min(164px, 42vw);
+      margin: 10px 0 0;
       transform: translateX(-50%);
       text-align: center;
       font-size: 13px;
@@ -226,9 +224,11 @@
       position: fixed;
       z-index: 5;
       left: 50%;
-      bottom: 28px;
+      bottom: calc(16px + env(safe-area-inset-bottom));
       transform: translateX(-50%);
-      padding: 0 0 3px;
+      min-height: 44px;
+      min-width: 152px;
+      padding: 0 12px;
       border: 0;
       border-bottom: 1px solid rgba(236, 244, 242, 0.45);
       background: none;
@@ -345,10 +345,10 @@
       position: absolute;
       z-index: 6;
       width: max-content;
-      max-width: 46vw;
+      max-width: calc(100% - 12px);
       padding: 8px 12px 9px;
       text-align: center;
-      white-space: nowrap;
+      overflow-wrap: anywhere;
       pointer-events: none;
       background: rgba(255, 251, 246, 0.94);
       color: #16202e;
@@ -383,7 +383,8 @@
 
     .dial {
       display: none;
-      margin: 34px auto 72px;
+      margin: 34px auto 0;
+      padding: 0 16px calc(72px + env(safe-area-inset-bottom));
       text-align: center;
     }
 
@@ -408,7 +409,7 @@
       border-radius: 50%;
       overflow: hidden;
       cursor: ew-resize;
-      touch-action: none;
+      touch-action: pan-y;
       background: #7f9c9c;
       box-shadow:
         inset -14px -12px 22px rgba(40, 70, 70, 0.28),
@@ -444,10 +445,10 @@
     .dial-track {
       position: relative;
       width: min(280px, 72vw);
-      height: 36px;
+      height: 44px;
       margin: 14px auto 0;
       cursor: ew-resize;
-      touch-action: none;
+      touch-action: pan-y;
     }
 
     .dial-track::before {
@@ -491,9 +492,21 @@
     ::selection { background: rgba(143, 208, 207, 0.45); }
 
     @media (max-width: 700px) {
-      .orb { width: 118px; height: 118px; }
-      .guide { top: 112px; font-size: 12px; letter-spacing: 0.1em; }
+      header { padding-top: calc(24px + env(safe-area-inset-top)); }
+      .guide { font-size: 12px; letter-spacing: 0.1em; }
       .dial-line { font-size: 20px; }
+    }
+
+    @media (max-height: 480px) {
+      header { padding-top: calc(10px + env(safe-area-inset-top)); }
+      h1 { margin-top: 5px; }
+      .today { margin-top: 4px; }
+      .guide { margin-top: 6px; }
+      .cap { margin-top: 4px; }
+      .cap span { margin-bottom: 2px; }
+      .fold { bottom: calc(6px + env(safe-area-inset-bottom)); }
+      .orbit { margin-top: 10px; }
+      .dial { padding-bottom: calc(36px + env(safe-area-inset-bottom)); }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -601,7 +614,7 @@
       var merged = false;
       var skyOn = true;
       var lineOn = true;
-      var placed = false;
+      var activeOrb = null;
       var pulled = false;
 
       var now = new Date();
@@ -632,14 +645,30 @@
       }
 
       function layout() {
-        var w = window.innerWidth;
-        var h = window.innerHeight;
-        if (w < 760 && w <= h) {
-          place(orbA, w * 0.5, h * 0.38);
-          place(orbB, w * 0.5, h * 0.68);
+        var w = document.documentElement.clientWidth;
+        var top = guide.getBoundingClientRect().bottom + 12;
+        var bottom = fold.getBoundingClientRect().top - 8;
+        var room = bottom - top;
+        var caption = orbA.querySelector('.cap');
+        var capHeight = caption.offsetHeight + parseFloat(getComputedStyle(caption).marginTop);
+        var stacked = w <= 640 && w < sky.clientHeight && room >= 2 * (78 + capHeight) + 18;
+        var size = Math.round(Math.max(52, Math.min(150, w * (stacked ? 0.34 : 0.30),
+          stacked ? (room - 18) / 2 - capHeight : room - capHeight)));
+
+        [orbA, orbB].forEach(function (orb) {
+          orb.style.width = size + 'px';
+          orb.style.height = size + 'px';
+        });
+
+        if (stacked) {
+          var gap = Math.max(0, (room - 2 * (size + capHeight)) / 3);
+          var y = top + gap + size / 2;
+          place(orbA, w * 0.5, y);
+          place(orbB, w * 0.5, y + size + capHeight + gap);
         } else {
-          place(orbA, w * 0.32, h * 0.52);
-          place(orbB, w * 0.68, h * 0.52);
+          var centerY = (top + bottom - capHeight) / 2;
+          place(orbA, w * 0.28, centerY);
+          place(orbB, w * 0.72, centerY);
         }
       }
 
@@ -649,7 +678,7 @@
       }
 
       function nearDist() {
-        return Math.max(100, orbA.getBoundingClientRect().width * 0.92);
+        return orbA.offsetWidth * 0.88;
       }
 
       function isHot() {
@@ -677,12 +706,14 @@
 
       function resizeSky() {
         var dpr = Math.min(window.devicePixelRatio || 1, 2);
-        sky.width = Math.floor(window.innerWidth * dpr);
-        sky.height = Math.floor(window.innerHeight * dpr);
+        var w = sky.clientWidth;
+        var h = sky.clientHeight;
+        sky.width = Math.floor(w * dpr);
+        sky.height = Math.floor(h * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        bond.setAttribute('width', window.innerWidth);
-        bond.setAttribute('height', window.innerHeight);
-        var n = Math.round(Math.min(120, (window.innerWidth * window.innerHeight) / 16000));
+        bond.setAttribute('width', w);
+        bond.setAttribute('height', h);
+        var n = Math.round(Math.min(120, (w * h) / 16000));
         stars = [];
         for (var i = 0; i < n; i++) {
           stars.push({
@@ -697,8 +728,8 @@
 
       function drawSky() {
         if (!skyOn) return;
-        var w = window.innerWidth;
-        var h = window.innerHeight;
+        var w = sky.width / Math.min(window.devicePixelRatio || 1, 2);
+        var h = sky.height / Math.min(window.devicePixelRatio || 1, 2);
         ctx.clearRect(0, 0, w, h);
         for (var i = 0; i < stars.length; i++) {
           var s = stars[i];
@@ -746,8 +777,9 @@
       }
 
       function layoutDots() {
-        var heightFactor = window.innerWidth < 760 ? 0.46 : 0.52;
-        var size = Math.round(Math.max(268, Math.min(window.innerWidth * 0.9, window.innerHeight * heightFactor, 480)));
+        var available = document.documentElement.clientWidth - 24;
+        var size = Math.round(Math.min(available, 480, Math.max(276, sky.clientHeight * 0.55)));
+        tip.classList.remove('on');
         orbit.style.width = size + 'px';
         orbit.style.height = size + 'px';
         core.style.setProperty('--moon', Math.round(size * 0.32) + 'px');
@@ -818,22 +850,22 @@
       }
 
       function bindDial() {
-        var dragging = false;
+        var pointer = null;
         function fromEvent(e) {
           var rect = dialTrack.getBoundingClientRect();
           applyPhase((e.clientX - rect.left) / rect.width);
         }
         function start(e) {
-          if (e.button) return;
-          dragging = true;
+          if (e.button || pointer !== null) return;
+          pointer = e.pointerId;
           e.currentTarget.setPointerCapture(e.pointerId);
           fromEvent(e);
         }
         function move(e) {
-          if (!dragging) return;
+          if (e.pointerId !== pointer) return;
           fromEvent(e);
         }
-        function end() { dragging = false; }
+        function end(e) { if (e.pointerId === pointer) pointer = null; }
         dialTrack.addEventListener('pointerdown', start);
         phaseMoon.addEventListener('pointerdown', start);
         dialTrack.addEventListener('pointermove', move);
@@ -842,6 +874,8 @@
         phaseMoon.addEventListener('pointerup', end);
         dialTrack.addEventListener('pointercancel', end);
         phaseMoon.addEventListener('pointercancel', end);
+        dialTrack.addEventListener('lostpointercapture', end);
+        phaseMoon.addEventListener('lostpointercapture', end);
         phaseMoon.addEventListener('keydown', function (e) {
           var now = Number(phaseMoon.getAttribute('aria-valuenow') || 2);
           if (e.key === 'ArrowLeft') now -= 1;
@@ -897,44 +931,66 @@
 
       function bindOrb(orb) {
         orb.addEventListener('pointerdown', function (e) {
-          if (merged || e.button) return;
+          if (merged || e.button || activeOrb) return;
+          activeOrb = orb;
           orb.setPointerCapture(e.pointerId);
           orb.classList.add('dragging');
           pulled = true;
-          placed = true;
           var dx = e.clientX - parseFloat(orb.dataset.x);
           var dy = e.clientY - parseFloat(orb.dataset.y);
           function move(ev) {
             if (ev.pointerId !== e.pointerId) return;
-            place(orb, ev.clientX - dx, ev.clientY - dy);
+            var radius = orb.offsetWidth / 2;
+            place(orb,
+              Math.max(radius, Math.min(sky.clientWidth - radius, ev.clientX - dx)),
+              Math.max(radius, Math.min(sky.clientHeight - radius, ev.clientY - dy)));
           }
           function up(ev) {
             if (ev.pointerId !== e.pointerId) return;
             orb.removeEventListener('pointermove', move);
             orb.removeEventListener('pointerup', up);
             orb.removeEventListener('pointercancel', up);
+            orb.removeEventListener('lostpointercapture', up);
             orb.classList.remove('dragging');
-            if (isHot()) merge();
+            activeOrb = null;
+            if (ev.type === 'pointerup' && isHot()) merge();
+            else if (!merged && ev.type !== 'pointerup') layout();
           }
           orb.addEventListener('pointermove', move);
           orb.addEventListener('pointerup', up);
           orb.addEventListener('pointercancel', up);
+          orb.addEventListener('lostpointercapture', up);
         });
       }
 
       orbit.addEventListener('click', function (e) {
         var dot = e.target.closest ? e.target.closest('.dot') : null;
+        if (e.detail) {
+          var rect = orbit.getBoundingClientRect();
+          var nearest = 22;
+          dot = null;
+          dotEls.forEach(function (candidate) {
+            if (!candidate.classList.contains('on')) return;
+            var distance = Math.hypot(e.clientX - rect.left - parseFloat(candidate.style.left),
+              e.clientY - rect.top - parseFloat(candidate.style.top));
+            if (distance < nearest) {
+              nearest = distance;
+              dot = candidate;
+            }
+          });
+        }
         if (dot) openTip(dot);
         else tip.classList.remove('on');
       });
 
-      orbit.addEventListener('mouseover', function (e) {
+      orbit.addEventListener('pointerover', function (e) {
+        if (e.pointerType !== 'mouse') return;
         var dot = e.target.closest ? e.target.closest('.dot') : null;
         if (dot) openTip(dot);
       });
 
-      orbit.addEventListener('mouseleave', function () {
-        tip.classList.remove('on');
+      orbit.addEventListener('pointerleave', function (e) {
+        if (e.pointerType === 'mouse') tip.classList.remove('on');
       });
 
       fold.addEventListener('click', merge);
@@ -942,9 +998,11 @@
       bindOrb(orbB);
 
       window.addEventListener('resize', function () {
-        resizeSky();
         if (merged) layoutDots();
-        else if (!placed) layout();
+        else {
+          resizeSky();
+          if (!activeOrb) layout();
+        }
       });
 
       resizeSky();
